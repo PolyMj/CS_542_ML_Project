@@ -10,6 +10,8 @@ def train_function(model, dataloader, loss_fn, optimizer, device):
     correct = 0
     total = 0
 
+    print_every = int(len(dataloader) / 24)
+
     for batch, (x, y) in enumerate(dataloader):
         x = x.to(device)
         y = y.to(device)
@@ -31,11 +33,12 @@ def train_function(model, dataloader, loss_fn, optimizer, device):
 
         total += y.size(0)
 
+        if batch % print_every == 0:
+            print(".", end="")
+    print()
+
     total_loss = total_loss / total
     accuracy = 100 * correct / total
-
-    print(f"Total loss: {total_loss}")
-    print(f"Accuracy: {accuracy}%")
 
     return total_loss, accuracy
 
@@ -64,10 +67,6 @@ def test_function(model, dataloader, loss_fn, device):
             total_acc += y.size(0)
             total_losses += 1
 
-
-
-    print(f"Accuracy: {100 * correct / total_acc}%")
-
     loss = total_loss / total_losses
 
     accuracy = 100 * correct / total_acc
@@ -82,19 +81,24 @@ class TestModel(nn.Module):
         # CxHxW
         # 1x28^2
 
-        self.norm1 = nn.BatchNorm2d(1)
-        self.conv1 = nn.Conv2d(1, 16, kernel_size=3, stride=1, padding=1) # 16x28^2
-        self.norm2 = nn.BatchNorm2d(16)
-        self.conv2 = nn.Conv2d(16, 32, kernel_size=3, stride=2, padding=1) # 32x14^2
-        self.norm3 = nn.BatchNorm2d(32)
-        self.conv3 = nn.Conv2d(32, 96, kernel_size=3, stride=1, padding=1) # 96x14^2
+        self.norm0 = nn.BatchNorm2d(1)
+        
+        self.conv1 = nn.Conv2d(1, 20, kernel_size=3, stride=1, padding=1) # 20x28^2
+        self.norm1 = nn.BatchNorm2d(20)
+        
+        self.conv2 = nn.Conv2d(20, 48, kernel_size=3, stride=2, padding=1) # 48x14^2
+        self.norm2 = nn.BatchNorm2d(48)
+        
+        self.conv3 = nn.Conv2d(48, 64, kernel_size=3, stride=1, padding=1) # 64x14^2
+        self.norm3 = nn.BatchNorm2d(64)
+        
+        self.conv4 = nn.Conv2d(64, 96, kernel_size=3, stride=2, padding=1) # 96x7^2
         self.norm4 = nn.BatchNorm2d(96)
-        self.conv4 = nn.Conv2d(96, 72, kernel_size=3, stride=2, padding=1) # 72x7^2
-        self.norm5 = nn.BatchNorm2d(72)
-        self.conv5 = nn.Conv2d(72, 48, kernel_size=1, stride=1, padding=0) # 48x7^2
-        self.norm6 = nn.BatchNorm2d(48)
+        
+        self.conv5 = nn.Conv2d(96, 130, kernel_size=3, stride=2, padding=0) # 130x3^3
+        self.norm5 = nn.BatchNorm2d(130)
 
-        finalcsize = 48*7*7
+        finalcsize = 130*3*3
         fclsize1 = int((finalcsize-output_features) / 4) + output_features
         fclsize2 = int((fclsize1-output_features) / 2) + output_features
         
@@ -104,28 +108,44 @@ class TestModel(nn.Module):
 
         self.flatten = nn.Flatten()
 
+        self.conv_activation = nn.ReLU()
+        self.fc_activation = nn.ReLU()
+        self.final_activation = None
+
     
     def forward(self, x, classify=True):
-        x = self.norm1(x)
+        x = self.norm0(x)
+
         x = self.conv1(x)
-
-        x = self.norm2(x)
+        x = self.norm1(x)
+        x = self.conv_activation(x)
+        
         x = self.conv2(x)
-
-        x = self.norm3(x)
+        x = self.norm2(x)
+        x = self.conv_activation(x)
+        
         x = self.conv3(x)
-
-        x = self.norm4(x)
+        x = self.norm3(x)
+        x = self.conv_activation(x)
+        
         x = self.conv4(x)
-
-        x = self.norm5(x)
+        x = self.norm4(x)
+        x = self.conv_activation(x)
+        
         x = self.conv5(x)
-        x = self.norm6(x)
+        x = self.norm5(x)
+        x = self.conv_activation(x)
 
         x = self.flatten(x)
 
         x = self.fcl1(x)
+        x = self.fc_activation(x)
+        
         x = self.fcl2(x)
+        x = self.fc_activation(x)
+        
         x = self.fcl3(x)
+        if self.final_activation is not None:
+            x = self.final_activation(x)
 
         return x
