@@ -8,7 +8,6 @@
 
 ### Line Thickness
 
-## What network size is ideal for basic handwriting recognition?
+## What is the minimal network size for basic handwriting recognition?
 
 ### Minimal size
-

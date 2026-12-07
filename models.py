@@ -154,10 +154,10 @@ class MinimalModel(nn.Module):
 
         self.norm0 = nn.BatchNorm2d(1)
         
-        self.conv1 = nn.Conv2d(1, 24, kernel_size=3, stride=2, padding=1) # 24x14^2
+        self.conv1 = nn.Conv2d(1, 24, kernel_size=5, stride=3, padding=1) # 24x9^2
         self.norm1 = nn.BatchNorm2d(24)
 
-        finalcsize = 24*14*14
+        finalcsize = 24*9*9
         fclsize1 = int(finalcsize / 10) + 2*output_features
         
         self.fcl1 = nn.Linear(finalcsize, fclsize1)
@@ -187,3 +187,25 @@ class MinimalModel(nn.Module):
             x = self.final_activation(x)
 
         return x
+
+class FCLModel(nn.Module):
+    def __init__(self, output_features):
+        super(FCLModel, self).__init__()
+
+        self.layers = nn.Sequential(
+            nn.Flatten(),
+
+            nn.Linear(28*28, 256+4*output_features),
+            nn.ReLU(),
+
+            nn.Linear(256+4*output_features, 192+2*output_features),
+            nn.ReLU(),
+
+            nn.Linear(192+2*output_features, 128+int(1.5*output_features)),
+            nn.ReLU(),
+
+            nn.Linear(128+int(1.5*output_features), output_features),
+        )
+
+    def forward(self, x):
+        return self.layers(x)
