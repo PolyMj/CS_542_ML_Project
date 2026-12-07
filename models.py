@@ -10,7 +10,7 @@ def train_function(model, dataloader, loss_fn, optimizer, device):
     correct = 0
     total = 0
 
-    print_every = int(len(dataloader) / 24)
+    print_every = int((len(dataloader) - 12) / 24) + 1
 
     for batch, (x, y) in enumerate(dataloader):
         x = x.to(device)
@@ -83,22 +83,19 @@ class TestModel(nn.Module):
 
         self.norm0 = nn.BatchNorm2d(1)
         
-        self.conv1 = nn.Conv2d(1, 20, kernel_size=3, stride=1, padding=1) # 20x28^2
-        self.norm1 = nn.BatchNorm2d(20)
+        self.conv1 = nn.Conv2d(1, 16, kernel_size=3, stride=1, padding=1) # 16x28^2
+        self.norm1 = nn.BatchNorm2d(16)
         
-        self.conv2 = nn.Conv2d(20, 48, kernel_size=3, stride=2, padding=1) # 48x14^2
-        self.norm2 = nn.BatchNorm2d(48)
+        self.conv2 = nn.Conv2d(16, 40, kernel_size=3, stride=2, padding=1, groups=1) # 40x14^2
+        self.norm2 = nn.BatchNorm2d(40)
         
-        self.conv3 = nn.Conv2d(48, 64, kernel_size=3, stride=1, padding=1) # 64x14^2
+        self.conv3 = nn.Conv2d(40, 64, kernel_size=3, stride=1, padding=1, groups=1) # 64x14^2
         self.norm3 = nn.BatchNorm2d(64)
         
         self.conv4 = nn.Conv2d(64, 96, kernel_size=3, stride=2, padding=1) # 96x7^2
         self.norm4 = nn.BatchNorm2d(96)
-        
-        self.conv5 = nn.Conv2d(96, 130, kernel_size=3, stride=2, padding=0) # 130x3^3
-        self.norm5 = nn.BatchNorm2d(130)
 
-        finalcsize = 130*3*3
+        finalcsize = 96*7*7
         fclsize1 = int((finalcsize-output_features) / 4) + output_features
         fclsize2 = int((fclsize1-output_features) / 2) + output_features
         
@@ -131,10 +128,6 @@ class TestModel(nn.Module):
         x = self.conv4(x)
         x = self.norm4(x)
         x = self.conv_activation(x)
-        
-        x = self.conv5(x)
-        x = self.norm5(x)
-        x = self.conv_activation(x)
 
         x = self.flatten(x)
 
@@ -145,6 +138,51 @@ class TestModel(nn.Module):
         x = self.fc_activation(x)
         
         x = self.fcl3(x)
+        if self.final_activation is not None:
+            x = self.final_activation(x)
+
+        return x
+
+
+
+class MinimalModel(nn.Module):
+    def __init__(self, output_features):
+        super(MinimalModel, self).__init__()
+
+        # CxHxW
+        # 1x28^2
+
+        self.norm0 = nn.BatchNorm2d(1)
+        
+        self.conv1 = nn.Conv2d(1, 24, kernel_size=3, stride=2, padding=1) # 24x14^2
+        self.norm1 = nn.BatchNorm2d(24)
+
+        finalcsize = 24*14*14
+        fclsize1 = int(finalcsize / 10) + 2*output_features
+        
+        self.fcl1 = nn.Linear(finalcsize, fclsize1)
+        self.fcl2 = nn.Linear(fclsize1, output_features)
+
+        self.flatten = nn.Flatten()
+
+        self.conv_activation = nn.ReLU()
+        self.fc_activation = nn.ReLU()
+        self.final_activation = None
+
+    
+    def forward(self, x, classify=True):
+        x = self.norm0(x)
+
+        x = self.conv1(x)
+        x = self.norm1(x)
+        x = self.conv_activation(x)
+
+        x = self.flatten(x)
+
+        x = self.fcl1(x)
+        x = self.fc_activation(x)
+        
+        x = self.fcl2(x)
         if self.final_activation is not None:
             x = self.final_activation(x)
 
