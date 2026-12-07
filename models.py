@@ -2,6 +2,15 @@ import torch
 from torch import nn
 import numpy as np
 
+from sklearn.metrics import (
+    accuracy_score,
+    precision_score,
+    recall_score,
+    f1_score,
+    confusion_matrix,
+    classification_report
+)
+
 def train_function(model, dataloader, loss_fn, optimizer, device):
 
     model.train()
@@ -74,6 +83,46 @@ def test_function(model, dataloader, loss_fn, device):
     return loss, accuracy
 
 
+def full_test_function(model, dataloader, device):
+    model.eval()
+    model.to(device)
+
+    total_loss = 0
+    predictions = []
+    actual = []
+
+    with torch.no_grad():
+        for x, y in dataloader:
+            x = x.to(device)
+            y = y.to(device)
+
+            outputs = model(x)
+            
+            predicted = outputs.argmax(dim=1)
+
+            predictions.extend(predicted.cpu().numpy())
+            actual.extend(y.cpu().numpy())
+    
+    print("Accuracy:", accuracy_score(actual, predictions))
+
+    print("Precision:", precision_score(
+        actual, predictions, average='weighted'
+    ))
+
+    print("Recall:", recall_score(
+        actual, predictions, average='weighted'
+    ))
+
+    print("F1:", f1_score(
+        actual, predictions, average='weighted'
+    ))
+
+    print("Confusion Matrix:")
+    print(confusion_matrix(actual, predictions))
+    
+    return predictions, actual
+
+
 class TestModel(nn.Module):
     def __init__(self, output_features):
         super(TestModel, self).__init__()
@@ -85,22 +134,28 @@ class TestModel(nn.Module):
         
         self.conv1 = nn.Conv2d(1, 16, kernel_size=3, stride=1, padding=1) # 16x28^2
         self.norm1 = nn.BatchNorm2d(16)
+        self.dropc1 = nn.Dropout(0.2)
         
         self.conv2 = nn.Conv2d(16, 40, kernel_size=3, stride=2, padding=1, groups=1) # 40x14^2
         self.norm2 = nn.BatchNorm2d(40)
+        self.dropc2 = nn.Dropout(0.2)
         
         self.conv3 = nn.Conv2d(40, 64, kernel_size=3, stride=1, padding=1, groups=1) # 64x14^2
         self.norm3 = nn.BatchNorm2d(64)
+        self.dropc3 = nn.Dropout(0.2)
         
         self.conv4 = nn.Conv2d(64, 96, kernel_size=3, stride=2, padding=1) # 96x7^2
         self.norm4 = nn.BatchNorm2d(96)
+        self.dropc4 = nn.Dropout(0.1)
 
         finalcsize = 96*7*7
         fclsize1 = int((finalcsize-output_features) / 4) + output_features
         fclsize2 = int((fclsize1-output_features) / 2) + output_features
         
         self.fcl1 = nn.Linear(finalcsize, fclsize1)
+        self.dropf1 = nn.Dropout(0.2)
         self.fcl2 = nn.Linear(fclsize1, fclsize2)
+        self.dropf2 = nn.Dropout(0.1)
         self.fcl3 = nn.Linear(fclsize2, output_features)
 
         self.flatten = nn.Flatten()
@@ -116,26 +171,32 @@ class TestModel(nn.Module):
         x = self.conv1(x)
         x = self.norm1(x)
         x = self.conv_activation(x)
+        x = self.dropc1(x)
         
         x = self.conv2(x)
         x = self.norm2(x)
         x = self.conv_activation(x)
+        x = self.dropc2(x)
         
         x = self.conv3(x)
         x = self.norm3(x)
         x = self.conv_activation(x)
+        x = self.dropc3(x)
         
         x = self.conv4(x)
         x = self.norm4(x)
         x = self.conv_activation(x)
+        x = self.dropc4(x)
 
         x = self.flatten(x)
 
         x = self.fcl1(x)
         x = self.fc_activation(x)
+        x = self.dropf1(x)
         
         x = self.fcl2(x)
         x = self.fc_activation(x)
+        x = self.dropf2(x)
         
         x = self.fcl3(x)
         if self.final_activation is not None:
