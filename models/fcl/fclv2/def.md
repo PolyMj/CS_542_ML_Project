@@ -20,6 +20,13 @@ Final Validation Loss: 0.3527217824012041
 Final Validation Acc:  89.32692307692308
 ```
 
+```
+Accuracy: 0.8886057692307693
+Precision: 0.8889242814122775
+Recall: 0.8886057692307693
+F1: 0.8884267496413495
+```
+
 Code:
 ```
 class FCLModel(nn.Module):

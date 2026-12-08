@@ -20,6 +20,14 @@ Final Validation Loss: 0.2539374417392537
 Final Validation Acc:  92.09134615384616
 ```
 
+Final Results:
+```
+Accuracy: 0.9172596153846154
+Precision: 0.9176526929441463
+Recall: 0.9172596153846154
+F1: 0.91733607980099
+```
+
 Code:
 ```
 class MinimalModel(nn.Module):
