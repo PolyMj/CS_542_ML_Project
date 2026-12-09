@@ -43,7 +43,7 @@ def train_function(model, dataloader, loss_fn, optimizer, device):
         total += y.size(0)
 
         if batch % print_every == 0:
-            print(".", end="")
+            print(".", end="", flush=True)
     print()
 
     total_loss = total_loss / total
@@ -102,25 +102,23 @@ def full_test_function(model, dataloader, device):
 
             predictions.extend(predicted.cpu().numpy())
             actual.extend(y.cpu().numpy())
+
+    # Get results
+    acc = accuracy_score(actual, predictions)
+    prec = precision_score(actual, predictions, average='weighted')
+    recall = recall_score(actual, predictions, average='weighted')
+    f1 = f1_score(actual, predictions, average='weighted')
+    cmat = confusion_matrix(actual, predictions)
     
-    print("Accuracy:", accuracy_score(actual, predictions))
-
-    print("Precision:", precision_score(
-        actual, predictions, average='weighted'
-    ))
-
-    print("Recall:", recall_score(
-        actual, predictions, average='weighted'
-    ))
-
-    print("F1:", f1_score(
-        actual, predictions, average='weighted'
-    ))
-
-    print("Confusion Matrix:")
-    print(confusion_matrix(actual, predictions))
+    # Print results
+    print("Accuracy:", acc)
+    print("Precision:", prec)
+    print("Recall:", recall)
+    print("F1:", f1)
+    # print("\nConfusion Matrix:")
+    # print(cmat)
     
-    return predictions, actual
+    return acc, prec, recall, f1, cmat, actual, predictions
 
 
 class TestModel(nn.Module):
