@@ -14,7 +14,7 @@ DEVICE = "cuda" if torch.cuda.is_available() else "cpu"
 CANVAS_WIDTH = 1200
 CANVAS_HEIGHT = 720
 
-BRUSH_SIZE = 12
+BRUSH_SIZE = 8
 
 NUM_CLASSES = 27
 

@@ -15,10 +15,10 @@ BRUSH_SIZE = 12
 NUM_CLASSES = 27
 
 # === LOAD MODEL ===
-model = models.MinimalModel(NUM_CLASSES)
+model = models.TestModel(NUM_CLASSES)
 
 checkpoint = torch.load(
-    "models/minimals/minimalv7/latest.pth",
+    "./models/test/emnistv2/model.pth",
     map_location=DEVICE,
     weights_only=True
 )
@@ -29,7 +29,7 @@ model.eval()
 
 # === TKINTER APP ===
 root = tk.Tk()
-root.title("Handwritten Character Recognition")
+root.title("Handwritten Single Character Recognition")
 root.resizable(False, False)
 
 # Drawing for canvas
