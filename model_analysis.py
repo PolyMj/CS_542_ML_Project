@@ -142,7 +142,7 @@ def test_model(io_path, device, mclass, num_outputs,  dloader, results_file="tes
 
     # Write results
     res_file = open(io_path+"/"+results_file, "w")
-    res_file.write("Accuracy:  {acc}\nPrecision: {prec}\nRecall:    {recall}\nF1 Score:  {f1}")
+    res_file.write(f"Accuracy:  {acc}\nPrecision: {prec}\nRecall:    {recall}\nF1 Score:  {f1}")
     res_file.close()
 
 
