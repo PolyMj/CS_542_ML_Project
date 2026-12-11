@@ -1,11 +1,35 @@
+# CS 542: Machine Learning
+Optical Character Recognition  
+Final Project 
+SUNY Polytechnic Institute  
+Fall 2026  
+Michael Ballard, Deron Howe, Shazman Shahid  
 
+# Description
+This project experiments with training a character (A-Z, a-z) recognition model, using the EMNIST dataset. Different models are tested, but the main model is a 4 layer CNN.  
 
-Source Files
-```
-main.ipynb          Primary experimentation notebook
-models.py           Definitions of final models
-old_models.py       Definitions of obsolete models
-model_analysis.py   Format tests for all models
-simple_demo.py      Single-character drawing demo
-big_demo.py         Drawing demo with (non-ML) text-segmentation
-```
+To run the code, use the *main.ipynb* notebook to train the different models and see training, validation, and test results. Then, after the models are saved, the 2 demo programs can be run.  
+
+There are already some saved models in the /models/ours/ directory from our own runs, which are used in the demo directly. To change the model used in the demo, simply change the directory loaded into the "checkpoint" variable near the top (NOTE: make sure the model variable above it is using the correct class depending on the saved model file loaded in: TestModel vs MinimalModel vs FCLModel). For user convenience, if a change is desired, the model lines and some directory lines are already included but commented out.  
+
+Alternatively, *model_analysis.py* can be run separately, which trains and mass tests all the models, and then also outputs and saves training and validation results + plots, and test results + plot.  
+
+The /models/ directory holds all the saved models. /models/ours/ is where are our own runs are saved, for reference. /models/new/ is where new models (your runs from *main.ipynb*) are saved. /models/analysis/ is where the runs and output results from the *models_analysis.py* are saved.
+
+## Source Files
+### main.ipynb          
+Primary experimentation notebook  
+Includes training, validation, and testing for Test, Minimal, FCL models from models.py
+### models.py           
+Definitions of final models  
+TestModel: the main model, a 4 layer CNN  
+MinimalModel: a very simple model, a 1 layer CNN  
+FCL: a model consisting of only 4 fully connected layers (FCLs)
+### old_models.py       
+Definitions of obsolete models
+### model_analysis.py   
+Formatted tests for mass testing all models (run separately)
+### simple_demo.py      
+Single-character drawing demo
+### big_demo.py         
+Multi-character drawing demo with (non-ML) text-segmentation
