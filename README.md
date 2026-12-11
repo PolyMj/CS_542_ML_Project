@@ -1,6 +1,6 @@
 # CS 542: Machine Learning
 Optical Character Recognition  
-Final Project 
+Final Project  
 SUNY Polytechnic Institute  
 Fall 2026  
 Michael Ballard, Deron Howe, Shazman Shahid  
