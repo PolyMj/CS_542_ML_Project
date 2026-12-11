@@ -5,7 +5,7 @@ SUNY Polytechnic Institute
 Fall 2026  
 Michael Ballard, Deron Howe, Shazman Shahid  
 
-# Description
+## Description
 This project experiments with training a character (A-Z, a-z) recognition model, using the EMNIST dataset. Different models are tested, but the main model is a 4 layer CNN.  
 
 To run the code, use the *main.ipynb* notebook to train the different models and see training, validation, and test results. Then, after the models are saved, the 2 demo programs can be run.  
