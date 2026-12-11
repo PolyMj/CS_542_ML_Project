@@ -16,9 +16,20 @@ NUM_CLASSES = 27
 
 # === LOAD MODEL ===
 model = models.TestModel(NUM_CLASSES)
+#model = models.MinimalModel(NUM_CLASSES)
+#model = models.FCLModel(NUM_CLASSES)
 
 checkpoint = torch.load(
-    "./models/test/emnistv2/model.pth",
+    # -- OUR MODELS --
+    "./models/ours/test/emnistv2/model.pth",
+    #"./models/ours/minimals/minimalv7/model.pth",
+    #"./models/ours/fcl/fclv2/model.pth",
+    
+    # -- RUN MODELS --
+    #"./models/new/test/model.pth",
+    #"./models/new/minimal/model.pth",
+    #"./models/new/fcl/model.pth",
+        
     map_location=DEVICE,
     weights_only=True
 )
