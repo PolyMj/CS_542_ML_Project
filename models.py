@@ -1,6 +1,7 @@
 import torch
 from torch import nn
 import numpy as np
+import matplotlib.pyplot as plt
 
 from sklearn.metrics import (
     accuracy_score,
@@ -12,7 +13,6 @@ from sklearn.metrics import (
 )
 
 def train_function(model, dataloader, loss_fn, optimizer, device):
-
     model.train()
 
     total_loss = 0.0
@@ -25,18 +25,15 @@ def train_function(model, dataloader, loss_fn, optimizer, device):
         x = x.to(device)
         y = y.to(device)
 
-        optimizer.zero_grad()
-
         y_pred = model(x)
-
+        predicted = torch.argmax(y_pred.data, 1)
         loss = loss_fn(y_pred, y)
+        
+        optimizer.zero_grad()
         loss.backward()
         optimizer.step()
 
-
         total_loss += loss.item() * x.size(0)
-
-        predicted = torch.argmax(y_pred.data, 1)
 
         correct += (predicted == y).sum().item()
 
@@ -47,11 +44,65 @@ def train_function(model, dataloader, loss_fn, optimizer, device):
     print()
 
     total_loss = total_loss / total
-    accuracy = 100 * correct / total
+    accuracy = correct / total
 
-    return total_loss, accuracy
+    return {
+        "loss": total_loss,
+        "accuracy": accuracy
+    }
 
+def test_function(model, dataloader, loss_fn, device):
+    model.eval()
+    model.to(device)
 
+    num_batches = len(dataloader.dataset)
+    test_loss = 0
+    predictions = []
+    actual = []
+
+    with torch.no_grad():
+        for x, y in dataloader:
+            x = x.to(device)
+            y = y.to(device)
+
+            outputs = model(x)
+            predicted = outputs.argmax(dim=1)
+            
+            test_loss += loss_fn(outputs, y).item() * x.size(0)
+
+            predictions.extend(predicted.cpu().numpy())
+            actual.extend(y.cpu().numpy())
+
+    # Get results
+    test_loss /= num_batches
+    acc = accuracy_score(actual, predictions)
+    prec = precision_score(actual, predictions, average='weighted')
+    recall = recall_score(actual, predictions, average='weighted')
+    f1 = f1_score(actual, predictions, average='weighted')
+    cmat = confusion_matrix(actual, predictions)
+    
+    # Print results
+    #print("Average loss:", test_loss)
+    #print("Accuracy:", acc)
+    #print("Precision:", prec)
+    #print("Recall:", recall)
+    #print("F1:", f1)
+    #print("\nConfusion Matrix:")
+    #print(cmat)
+    
+    return {
+        "loss": test_loss, 
+        "accuracy": acc, 
+        "precision": prec, 
+        "recall": recall, 
+        "f1": f1, 
+        "cmat": cmat, 
+        "actual": actual, 
+        "predictions": predictions
+    }
+
+# Old test function
+'''
 def test_function(model, dataloader, loss_fn, device):
 
     model.eval()
@@ -81,44 +132,52 @@ def test_function(model, dataloader, loss_fn, device):
     accuracy = 100 * correct / total_acc
 
     return loss, accuracy
+'''
+# Plots training + validation loss and accuracy
+def plot_train_results(train_results, validation_results):
+    # Create figures
+    fig, (axloss, axacc) = plt.subplots(1, 2, figsize=(12,5))    
 
+    train_loss, train_accuracy = zip(*train_results)
+    validation_loss, validation_accuracy = zip(*validation_results)
+    epochs = range(len(train_results))
 
-def full_test_function(model, dataloader, device):
-    model.eval()
-    model.to(device)
+    # Plot losses
+    axloss.plot(epochs, train_loss, label="Training")
+    axloss.plot(epochs, validation_loss, label="Validation")
+    axloss.set_title("Loss")
+    axloss.set_xlabel("Epoch")
+    axloss.set_ylabel("Loss")
+    axloss.legend()
+    axloss.grid(True)
 
-    total_loss = 0
-    predictions = []
-    actual = []
+    # Plot accuracies
+    axacc.plot(epochs, train_accuracy, label="Training")
+    axacc.plot(epochs, validation_accuracy, label="Validation")
+    axacc.set_title("Accuracy")
+    axacc.set_xlabel("Epoch")
+    axacc.set_ylabel("Accuracy")
+    axacc.legend()
+    axacc.grid(True)
 
-    with torch.no_grad():
-        for x, y in dataloader:
-            x = x.to(device)
-            y = y.to(device)
+    plt.tight_layout()
+    plt.show()
 
-            outputs = model(x)
-            
-            predicted = outputs.argmax(dim=1)
-
-            predictions.extend(predicted.cpu().numpy())
-            actual.extend(y.cpu().numpy())
-
-    # Get results
-    acc = accuracy_score(actual, predictions)
-    prec = precision_score(actual, predictions, average='weighted')
-    recall = recall_score(actual, predictions, average='weighted')
-    f1 = f1_score(actual, predictions, average='weighted')
-    cmat = confusion_matrix(actual, predictions)
+# Plots test accuracy of each class
+def plot_test_results(test_metrics, classes):
+    cmat = test_metrics["cmat"]
+    per_class_acc = cmat.diagonal() / cmat.sum(axis=1) * 100
+    order = np.argsort(per_class_acc)
     
-    # Print results
-    print("Accuracy:", acc)
-    print("Precision:", prec)
-    print("Recall:", recall)
-    print("F1:", f1)
-    # print("\nConfusion Matrix:")
-    # print(cmat)
-    
-    return acc, prec, recall, f1, cmat, actual, predictions
+    # Plot bar graph
+    plt.figure(figsize=(12, 6))
+    plt.barh(np.array(classes[1:])[order], per_class_acc[order])
+    plt.axvline(np.mean(per_class_acc), linestyle="--", label=f"Mean: {np.mean(per_class_acc):.1f}%")
+    plt.xlabel("Test Accuracy (%)")
+    plt.title("EMNIST Per-Class Test Accuracy")
+    plt.legend()
+    plt.tight_layout()
+    plt.show()
 
 
 class TestModel(nn.Module):
