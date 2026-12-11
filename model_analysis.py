@@ -29,7 +29,14 @@ model_list = [
 ]
 
 old_model_list = [
-
+    (MODEL_PATH + "test/emnistv1", old_models.TestModel_v1),
+    (MODEL_PATH + "minimals/minimalv1", old_models.MinimalModel_v1),
+    (MODEL_PATH + "minimals/minimalv2", old_models.MinimalModel_v2),
+    (MODEL_PATH + "minimals/minimalv3", old_models.MinimalModel_v3),
+    (MODEL_PATH + "minimals/minimalv4", old_models.MinimalModel_v4),
+    (MODEL_PATH + "minimals/minimalv5", old_models.MinimalModel_v5),
+    (MODEL_PATH + "minimals/minimalv6", old_models.MinimalModel_v6),
+    (MODEL_PATH + "fcl/fclv1", old_models.FCLModel_v1),
 ]
 
 def output_train_results(output_path, train_results, validation_results):
@@ -185,7 +192,7 @@ def main():
 
     emnist_classes = len(emnist_train_full.classes)
 
-    for m in model_list:
+    for m in old_model_list:
         print(f"\nTRAINING {m[0]}...\n")
         train_model(m[0], devicename, m[1], emnist_classes, train_loader, val_loader)
 
