@@ -5,7 +5,7 @@ import torch
 from torch.utils.data import DataLoader, random_split
 from torchvision import datasets, transforms
 import random
-
+import numpy as np
 import matplotlib.pyplot as plt
 
 import os
@@ -20,7 +20,7 @@ print(f"Using {devicename.upper()} device")
 
 ds_root = './data'
 
-MODEL_PATH = "models/new/"
+MODEL_PATH = "models/analysis/"
 
 model_list = [
     (MODEL_PATH + "test/emnistv2", models.TestModel), 
@@ -104,9 +104,6 @@ def output_train_results(output_path, train_results, validation_results):
     plt.tight_layout()
     plt.savefig(output_path + "/training_figure.png")
 
-    pass
-
-
 def train_model(output_path, device, mclass, num_outputs, train_dloader, val_dloader):
     model = mclass(num_outputs)
     model.to(devicename)
@@ -121,18 +118,22 @@ def train_model(output_path, device, mclass, num_outputs, train_dloader, val_dlo
 
     for epoch in range(epochs):
         print(f"Epoch {epoch}")
-    
-        train_loss, train_accuracy = models.train_function(model, train_dloader, loss_fn, optimizer, devicename)
+        
+        train_metrics = models.train_function(model, train_dloader, loss_fn, optimizer, devicename)
+        train_loss = train_metrics["loss"]
+        train_accuracy = train_metrics["accuracy"]
         train_results.append((train_loss, train_accuracy))
 
-        val_loss, val_accuracy = models.test_function(model, val_dloader, loss_fn, devicename)
+        val_metrics = models.test_function(model, val_dloader, loss_fn, devicename)
+        val_loss = val_metrics["loss"]
+        val_accuracy = val_metrics["accuracy"]
         val_results.append((val_loss, val_accuracy))
 
         print(f"""
-            Train Loss:     {train_loss}
-            Train Acc:      {train_accuracy}
-            Validation Loss: {val_loss}
-            Validation Acc:  {val_accuracy}
+        Train Loss:      {train_loss}
+        Train Acc:       {train_accuracy}
+        Validation Loss: {val_loss}
+        Validation Acc:  {val_accuracy}
         """)
     
     output_train_results(output_path, train_results, val_results)
@@ -143,14 +144,35 @@ def test_model(io_path, device, mclass, num_outputs,  dloader, results_file="tes
     # Load model
     model = mclass(num_outputs)
     model.load_state_dict(torch.load(io_path + "/model.pth"))
-
+    loss_fn = torch.nn.CrossEntropyLoss()
+    
     # Get results
-    acc, prec, recall, f1, cmat, actual, predictions = models.full_test_function(model, dloader, device)
+    test_metrics = models.test_function(model, dloader, loss_fn, device)
+    loss = test_metrics["loss"]
+    acc = test_metrics["accuracy"]
+    prec = test_metrics["precision"]
+    recall = test_metrics["recall"]
+    f1 = test_metrics["f1"]
 
     # Write results
     res_file = open(io_path+"/"+results_file, "w")
-    res_file.write(f"Accuracy:  {acc}\nPrecision: {prec}\nRecall:    {recall}\nF1 Score:  {f1}")
+    res_file.write(f"Final Test Loss:  {loss}\nAccuracy:  {acc}\nPrecision: {prec}\nRecall:    {recall}\nF1 Score:  {f1}")
     res_file.close()
+    
+    # Plot test accuracy of each class
+    cmat = test_metrics["cmat"]
+    per_class_acc = cmat.diagonal() / cmat.sum(axis=1) * 100
+    order = np.argsort(per_class_acc)
+    
+    # bar graph
+    plt.figure(figsize=(12, 6))
+    plt.barh(np.array(num_outputs[1:])[order], per_class_acc[order])
+    plt.axvline(np.mean(per_class_acc), linestyle="--", label=f"Mean: {np.mean(per_class_acc):.1f}%")
+    plt.xlabel("Test Accuracy (%)")
+    plt.title("EMNIST Per-Class Test Accuracy")
+    plt.legend()
+    plt.tight_layout()
+    plt.savefig(io_path + "/test_figure.png")
 
 
 def main():
