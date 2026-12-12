@@ -8,7 +8,7 @@ Michael Ballard, Deron Howe, Shazman Shahid
 ## Description
 This project experiments with training a character (A-Z, a-z) recognition model, using the EMNIST dataset. Different models are tested, but the main model is a 4 layer CNN.  
 
-To run the code, use the *main.ipynb* notebook to train the different models and see training, validation, and test results. Then, after the models are saved, the 2 demo programs can be run.  
+To run the code, use the *main.ipynb* notebook to train the different models and see training, validation, and test results. Then, after the models are saved, the 2 demo programs can be run. There is a bonus run on a different dataset (HEC from Kaggle) included at the end of the notebook, just as a fun experiment.  
 
 There are already some saved models in the /models/ours/ directory from our own runs, which are used in the demo directly. To change the model used in the demo, simply change the directory loaded into the "checkpoint" variable near the top (NOTE: make sure the model variable above it is using the correct class depending on the saved model file loaded in: TestModel vs MinimalModel vs FCLModel). For user convenience, if a change is desired, the model lines and some directory lines are already included but commented out.  
 
