@@ -22,7 +22,7 @@ ds_root = './data'
 
 MODEL_PATH = "models/analysis/"
 
-model_list = [
+new_model_list = [
     (MODEL_PATH + "test/emnistv2", models.TestModel), 
     (MODEL_PATH + "minimals/minimalv7", models.MinimalModel), 
     (MODEL_PATH + "fcl/fclv2", models.FCLModel),
@@ -38,6 +38,8 @@ old_model_list = [
     (MODEL_PATH + "minimals/minimalv6", old_models.MinimalModel_v6),
     (MODEL_PATH + "fcl/fclv1", old_models.FCLModel_v1),
 ]
+
+model_list = new_model_list
 
 def output_train_results(output_path, train_results, validation_results):
     if not os.path.isdir(output_path):
@@ -214,7 +216,7 @@ def main():
 
     emnist_classes = len(emnist_train_full.classes)
 
-    for m in old_model_list:
+    for m in model_list:
         print(f"\nTRAINING {m[0]}...\n")
         train_model(m[0], devicename, m[1], emnist_classes, train_loader, val_loader)
 

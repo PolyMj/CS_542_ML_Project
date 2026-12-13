@@ -33,3 +33,22 @@ Formatted tests for mass testing all models (run separately)
 Single-character drawing demo
 ### big_demo.py         
 Multi-character drawing demo with (non-ML) text-segmentation
+
+
+## Setup and Usage
+
+### Dependencies
+
+Environement with Python >= 3.10 (conda or python venv)  
+pytorch, torchvision : see [pytorch.org](https://pytorch.org/get-started/locally/) for the correct installation method given your hardware  
+matplotlib : `python -m pip install matplotlib`  
+kagglehub : `python -m pip install kagglehub`  
+
+**Demo program only:**
+tkinter : see [PyTutorial](https://pytutorial.com/how-to-install-tkinter-in-python/) for installation if needed, can check if already installed with `python -m tkinter`
+
+### Usage
+
+`main.ipynb` is the primary file used in this project for experimentation. It can be run as you would any other `.ipynb` file, just ensure you are using a kernel with the aforementioned dependencies met.  
+
+`model_analysis.py` is for batch tests. It takes no parameters, and can be run with `python model_analysis.py`. The `model_list` variable is used for determining which models will be tested, with the entries in this list being of the format `(output_path:str, model_class:Class)`. The variables `old_model_list` and `new_model_list` are predefined lists containing the obsolete and current models respectively. 
