@@ -142,9 +142,9 @@ def train_model(output_path, device, mclass, num_outputs, train_dloader, val_dlo
     torch.save(model.state_dict(), output_path + "/model.pth")
     pass
 
-def test_model(io_path, device, mclass, num_outputs,  dloader, results_file="testing.txt"):
+def test_model(io_path, device, mclass, test_classes, dloader, results_file="testing.txt"):
     # Load model
-    model = mclass(num_outputs)
+    model = mclass(len(test_classes))
     model.load_state_dict(torch.load(io_path + "/model.pth"))
     loss_fn = torch.nn.CrossEntropyLoss()
     
@@ -168,7 +168,7 @@ def test_model(io_path, device, mclass, num_outputs,  dloader, results_file="tes
     
     # bar graph
     plt.figure(figsize=(12, 6))
-    plt.barh(np.array(num_outputs[1:])[order], per_class_acc[order])
+    plt.barh(np.array(test_classes[1:])[order], per_class_acc[order])
     plt.axvline(np.mean(per_class_acc), linestyle="--", label=f"Mean: {np.mean(per_class_acc):.1f}%")
     plt.xlabel("Test Accuracy (%)")
     plt.title("EMNIST Per-Class Test Accuracy")
@@ -214,14 +214,15 @@ def main():
     val_loader = DataLoader(emnist_val, batch_size=batch_size, shuffle=False)
     test_loader = DataLoader(emnist_test, batch_size=batch_size, shuffle=False)
 
-    emnist_classes = len(emnist_train_full.classes)
+    num_classes = len(emnist_train_full.classes)
+    test_classes = emnist_test.classes
 
     for m in model_list:
         print(f"\nTRAINING {m[0]}...\n")
-        train_model(m[0], devicename, m[1], emnist_classes, train_loader, val_loader)
+        train_model(m[0], devicename, m[1], num_classes, train_loader, val_loader)
 
         print(f"\nTESTING {m[0]}...\n")
-        test_model(m[0], devicename, m[1], emnist_classes, test_loader)
+        test_model(m[0], devicename, m[1], test_classes, test_loader)
 
 
 
