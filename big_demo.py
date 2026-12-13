@@ -30,9 +30,9 @@ checkpoint = torch.load(
     #"./models/ours/fcl/fclv2/model.pth",
 
     # -- RUN MDOELS --
-    #"./models/new/test/model.pth",
-    #"./models/new/minimal/model.pth",
-    #"./models/new/fcl/model.pth",
+    #"./models/analysis/test/model.pth",
+    #"./models/analysis/minimal/minimalv7/model.pth",
+    #"./models/analysis/fcl/model.pth",
     map_location=DEVICE,
     weights_only=True
 )

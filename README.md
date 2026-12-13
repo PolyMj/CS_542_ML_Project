@@ -22,9 +22,9 @@ Primary experimentation notebook
 Includes training, validation, and testing for Test, Minimal, FCL models from models.py
 ### models.py           
 Definitions of final models  
-TestModel: the main model, a 4 layer CNN  
-MinimalModel: a very simple model, a 1 layer CNN  
-FCL: a model consisting of only 4 fully connected layers (FCLs)
+**TestModel:** the main model with 4 convolutional layers and 3 fully connected layers  
+**MinimalModel:** a very simple model with 1 convolutional layer and 2 fully connected layers  
+**FCL:** a model consisting of only 4 fully connected layers (FCLs)
 ### old_models.py       
 Definitions of obsolete models
 ### model_analysis.py   
