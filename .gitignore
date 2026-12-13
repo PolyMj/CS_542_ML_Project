@@ -1,3 +1,6 @@
 *cache*
 *data*
 /.venv
+/models/new/fcl/*
+/models/new/minimals/*
+/models/new/test/*
